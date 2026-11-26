@@ -6,7 +6,7 @@ Implemented only PostgreSQL configuration and Tenant/School/Campus foundation pe
 
 Paths below are relative to SchoolERP unless stated otherwise.
 
-- backend/dotnet-tools.json — local dotnet-ef manifest, pinned to 9.0.12.
+- .config/dotnet-tools.json — standard local dotnet-ef manifest, pinned to 9.0.12.
 - backend/src/SchoolERP.Application/Abstractions/ICurrentTenant.cs and IPlatformDataAccess.cs.
 - backend/src/SchoolERP.Domain/Entities/Tenant.cs, School.cs and Campus.cs.
 - backend/src/SchoolERP.Infrastructure/Tenancy/CurrentTenant.cs — unresolved tenant and denied platform access defaults.

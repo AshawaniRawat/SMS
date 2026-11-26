@@ -1,0 +1,17 @@
+.git
+.github
+**/.env
+**/.env.*
+!**/.env.example
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/logs
+**/TestResults
+**/coverage
+**/*.user
+**/*.suo
+**/appsettings.Local.json
+uploads
+artifacts

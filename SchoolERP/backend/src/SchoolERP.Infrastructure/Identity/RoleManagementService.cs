@@ -106,6 +106,17 @@ public sealed class RoleManagementService(
         return result.Succeeded ? Result<bool>.Ok(true) : Result<bool>.Fail(SafeErrors(result), RoleErrorCodes.PersistenceFailure);
     }
 
+    public async Task<Result<bool>> AssignSystemRoleAsync(Guid tenantId, Guid userId, string roleCode,
+        CancellationToken ct = default)
+    {
+        var roleId = await context.Roles.AsNoTracking()
+            .Where(x => x.IsSystemRole && x.Code == roleCode && x.IsActive)
+            .Select(x => (Guid?)x.Id).SingleOrDefaultAsync(ct);
+        return roleId.HasValue
+            ? await AssignRoleAsync(tenantId, userId, roleId.Value, ct)
+            : Result<bool>.Fail("The system role was not found.", RoleErrorCodes.NotFound);
+    }
+
     public async Task<Result<bool>> RemoveRoleAsync(Guid tenantId, Guid userId, Guid roleId, CancellationToken ct = default)
     {
         var pair = await LoadAssignment(tenantId, userId, roleId, ct);

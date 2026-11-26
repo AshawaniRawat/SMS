@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { PlatformDashboardPage } from "@/features/platform-dashboard/pages/PlatformDashboardPage";
 import { PermissionRoute } from "./PermissionRoute";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -34,15 +34,18 @@ import { CalendarListPage, CalendarCreatePage, CalendarDetailsPage, CalendarEdit
 import { UnauthorizedPage } from "@/pages/UnauthorizedPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { AuditLogListPage } from "@/features/audit/pages/AuditLogListPage";
+import { session } from "@/auth/session";
+import { TenantManagementPage } from "@/features/tenants/TenantManagementPage";
+function HomeRoute(){if(!session.token())return <Navigate to="/login" replace/>;return <Navigate to={session.isPlatformUser()?"/platform/dashboard":"/dashboard"} replace/>;}
 export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
         <Route element={<AppLayout />}>
+          <Route path="/" element={<HomeRoute/>}/>
           <Route
             element={<PermissionRoute permission="School.ViewDashboard" />}
           >
-            <Route path="/" element={<SchoolDashboardPage />} />
             <Route path="/dashboard" element={<SchoolDashboardPage />} />
           </Route>
           <Route element={<PermissionRoute permission="School.View" />}>
@@ -141,6 +144,7 @@ export function AppRouter() {
               element={<PlatformDashboardPage />}
             />
           </Route>
+          <Route element={<PermissionRoute permission="Platform.ManageTenants" />}><Route path="/platform/tenants" element={<TenantManagementPage/>}/></Route>
           <Route element={<PermissionRoute permission="Audit.View" />}><Route path="/audit-logs" element={<AuditLogListPage/>}/></Route>
           <Route element={<PermissionRoute permission="Audit.PlatformView" />}><Route path="/platform/audit-logs" element={<AuditLogListPage/>}/></Route>
         </Route>

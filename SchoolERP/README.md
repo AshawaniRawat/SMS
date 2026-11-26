@@ -112,21 +112,19 @@ Invoke-RestMethod http://localhost:5000/api/health
 
 xUnit verifies ApiResponse creation, slug rules and sync/async audit timestamps. Tests for failed health and safe database errors do not need PostgreSQL. Database integration tests validate real PostgreSQL migrations, relationships, unique constraints, tenant isolation and healthy API responses. No EF in-memory provider is used.
 
-Enable the full suite with Docker Desktop running:
+Run the full suite with Docker Desktop running; Testcontainers starts PostgreSQL automatically:
 
 ```powershell
 cd C:\Project\SMS\SchoolERP\backend
-$env:SCHOOLERP_TEST_USE_CONTAINERS = "true"
-dotnet test
-Remove-Item Env:SCHOOLERP_TEST_USE_CONTAINERS
+dotnet test SchoolERP.sln
 ```
 
-Without Docker, point tests at a native PostgreSQL administration connection supplied securely in your terminal:
+Only when intentionally running in an environment without Docker, explicitly skip container-backed tests:
 
 ```powershell
-$env:SCHOOLERP_TEST_POSTGRES = "Host=localhost;Port=5432;Database=postgres;Username=YOUR_TEST_ROLE;Password=YOUR_TEST_PASSWORD"
+$env:SCHOOLERP_TEST_SKIP_CONTAINERS = "true"
 dotnet test
-Remove-Item Env:SCHOOLERP_TEST_POSTGRES
+Remove-Item Env:SCHOOLERP_TEST_SKIP_CONTAINERS
 ```
 
 The test role needs CREATE DATABASE permission. The fixture creates, migrates and drops only its own schoolerp_tests_<random> database. It never migrates or deletes the supplied database. If neither test setting is supplied, database-dependent tests are explicitly skipped; this is not a full persistence verification. CI enables Testcontainers and runs the complete suite. Commit frontend/package-lock.json for reproducible npm ci installs.
@@ -180,4 +178,10 @@ Run backend unit tests with `dotnet test tests/SchoolERP.UnitTests/SchoolERP.Uni
 ## Integration tests
 
 Run `dotnet test tests/SchoolERP.IntegrationTests/SchoolERP.IntegrationTests.csproj` from `backend`. A running Docker-compatible runtime is required; Testcontainers provisions disposable PostgreSQL and applies the real migrations automatically. No locally installed database or developer secret is used. See [integration-testing guidance](docs/testing/integration-testing.md) for isolation, authentication, filtering, and debugging details.
+
+# CI/CD and staging
+
+GitHub Actions validates the backend, PostgreSQL integration suite, frontend, EF migrations, and Docker image. Successful `main` builds publish an immutable GHCR SHA image; the separately gated staging workflow applies the matching migration bundle, updates Railway, and verifies `/api/health`. Cloudflare Pages deployment remains Git-integrated.
+
+See [CI/CD](docs/devops/ci-cd.md), [staging](docs/devops/staging.md), [database migrations](docs/devops/database-migrations.md), and [secrets](docs/devops/secrets.md). No production deployment is configured.
 

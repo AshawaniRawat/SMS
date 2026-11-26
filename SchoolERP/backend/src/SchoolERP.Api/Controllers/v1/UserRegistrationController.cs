@@ -5,13 +5,15 @@ using SchoolERP.Shared.Results;
 using SchoolERP.Api.Security;
 using SchoolERP.Domain.Security;
 using SchoolERP.Application.Abstractions;
+using SchoolERP.Application.Features.Roles;
+using SchoolERP.Infrastructure.Identity;
 
 namespace SchoolERP.Api.Controllers.v1;
 
 // Development-only until P1-17 authorization policies can protect administrative account creation.
 [ApiController]
-public sealed class UserRegistrationController(IUserIdentityService identityService, IWebHostEnvironment environment,
-    ICurrentUser currentUser) : ControllerBase
+public sealed class UserRegistrationController(IUserIdentityService identityService, IRoleManagementService roles,
+    IWebHostEnvironment environment, ICurrentUser currentUser) : ControllerBase
 {
     [HttpPost("api/v1/platform/users")]
     [RequirePermission(PermissionCatalog.User.Create)]
@@ -32,7 +34,34 @@ public sealed class UserRegistrationController(IUserIdentityService identityServ
         if (currentUser.TenantId.HasValue && currentUser.TenantId != tenantId) return NotFound();
         var command = new CreateTenantUserRequest(tenantId, request.FirstName, request.LastName, request.Email,
             request.Password, request.SchoolId, request.CampusId, request.DisplayName, request.PhoneNumber);
-        return ToResponse(await identityService.CreateTenantUserAsync(command, cancellationToken));
+        var result = await identityService.CreateTenantUserAsync(command, cancellationToken);
+        if (result.IsSuccess && !currentUser.TenantId.HasValue)
+        {
+            var assigned = await roles.AssignSystemRoleAsync(tenantId, result.Value!.Id,
+                SystemRoleCodes.TenantOwner, cancellationToken);
+            if (!assigned.IsSuccess)
+                return StatusCode(StatusCodes.Status500InternalServerError,
+                    ApiResponse<UserSummaryDto>.Fail(["Tenant owner role assignment failed."], assigned.ErrorCode));
+            var activated = await identityService.ActivateTenantUserAsync(tenantId, result.Value.Id, cancellationToken);
+            if (!activated.IsSuccess)
+                return StatusCode(StatusCodes.Status500InternalServerError,
+                    ApiResponse<UserSummaryDto>.Fail(["Tenant owner activation failed."], activated.ErrorCode));
+        }
+        return ToResponse(result);
+    }
+
+    [HttpPost("api/v1/tenants/{tenantId:guid}/users/activate-by-email")]
+    [RequirePermission(PermissionCatalog.Platform.ManageTenants)]
+    public async Task<ActionResult<ApiResponse<bool>>> ActivateTenantUserByEmail(Guid tenantId,
+        ActivateTenantUserByEmailRequest request, CancellationToken cancellationToken)
+    {
+        if (!environment.IsDevelopment()) return NotFound();
+        if (currentUser.TenantId.HasValue) return NotFound();
+        var user = await identityService.FindByEmailAsync(request.Email, cancellationToken);
+        if (user is null || user.TenantId != tenantId) return NotFound();
+        var result = await identityService.ActivateTenantUserAsync(tenantId, user.Id, cancellationToken);
+        if (result.IsSuccess) return Ok(ApiResponse<bool>.Ok(true));
+        return BadRequest(ApiResponse<bool>.Fail([result.Error ?? "User activation failed."], result.ErrorCode));
     }
 
     private ActionResult<ApiResponse<UserSummaryDto>> ToResponse(Result<UserSummaryDto> result)
@@ -48,3 +77,5 @@ public sealed class UserRegistrationController(IUserIdentityService identityServ
         };
     }
 }
+
+public sealed record ActivateTenantUserByEmailRequest(string Email);

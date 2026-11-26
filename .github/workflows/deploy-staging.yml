@@ -1,0 +1,123 @@
+name: Deploy staging
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Full 40-character main-branch commit SHA; blank uses current workflow SHA
+        required: false
+        type: string
+      approve_destructive_migration:
+        description: Confirm a reviewed destructive migration
+        required: true
+        default: false
+        type: boolean
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+  packages: read
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_API_URL }}
+    steps:
+      - name: Resolve validated commit and CI run
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+          WORKFLOW_SHA: ${{ github.event.workflow_run.head_sha }}
+          REQUESTED_SHA: ${{ inputs.commit_sha }}
+          FALLBACK_SHA: ${{ github.sha }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            sha="$WORKFLOW_SHA"; run_id="$WORKFLOW_RUN_ID"
+          else
+            sha="${REQUESTED_SHA:-$FALLBACK_SHA}"
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "A full lowercase 40-character commit SHA is required." >&2; exit 1; }
+            run_id=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${sha}&status=success&per_page=100" --jq '.workflow_runs[] | select(.head_branch == "main" and .conclusion == "success") | .id' | head -n 1)
+            [[ -n "$run_id" ]] || { echo "No successful main-branch CI run found for ${sha}." >&2; exit 1; }
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/schoolerp-api:sha-${sha}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { ref: "${{ steps.release.outputs.sha }}" }
+      - uses: actions/download-artifact@v4
+        with:
+          name: migration-bundle
+          path: release/migrations
+          run-id: ${{ steps.release.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Validate staging configuration
+        shell: bash
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+          RAILWAY_SERVICE_ID: ${{ vars.RAILWAY_SERVICE_ID }}
+          RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
+          STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+        run: |
+          missing=()
+          for name in STAGING_DATABASE_URL RAILWAY_TOKEN RAILWAY_PROJECT_ID RAILWAY_SERVICE_ID RAILWAY_ENVIRONMENT_ID STAGING_API_URL; do
+            [[ -n "${!name:-}" ]] || missing+=("$name")
+          done
+          if (( ${#missing[@]} )); then
+            printf 'Missing staging configuration: %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify immutable image exists
+        run: docker manifest inspect "${{ steps.release.outputs.image }}" >/dev/null
+      - name: Enforce destructive migration review
+        env:
+          APPROVED: ${{ inputs.approve_destructive_migration || 'false' }}
+        run: |
+          if grep -q '^destructive=true$' release/migrations/migration-review.txt; then
+            [[ "$APPROVED" == "true" ]] || { echo "Destructive migration detected. Use a reviewed manual deployment with approval." >&2; exit 1; }
+          fi
+      - name: Apply staging migrations
+        env:
+          ConnectionStrings__DefaultConnection: ${{ secrets.STAGING_DATABASE_URL }}
+        run: bash SchoolERP/scripts/run-migrations.sh release/migrations/efbundle
+      - name: Point Railway at immutable image
+        env: { RAILWAY_TOKEN: "${{ secrets.RAILWAY_TOKEN }}" }
+        run: >-
+          npx -y @railway/cli@5.75.0 service source connect
+          --image "${{ steps.release.outputs.image }}" --service "${{ vars.RAILWAY_SERVICE_ID }}"
+          --project "${{ vars.RAILWAY_PROJECT_ID }}" --environment "${{ vars.RAILWAY_ENVIRONMENT_ID }}" --json
+      - name: Verify staging health
+        env: { STAGING_API_URL: "${{ vars.STAGING_API_URL }}" }
+        run: bash SchoolERP/scripts/check-health.sh "$STAGING_API_URL/api/health" 12 10
+      - name: Deployment summary
+        run: |
+          echo "## Staging deployment" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`${{ steps.release.outputs.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Image: \`${{ steps.release.outputs.image }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Migrations and health check: passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Backend: ${{ vars.STAGING_API_URL }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Frontend: ${{ vars.STAGING_FRONTEND_URL || 'Cloudflare Pages Git integration' }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record deployment failure
+        if: failure()
+        run: |
+          echo "## Staging deployment failed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`${{ steps.release.outputs.sha || 'not resolved' }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Automatic database rollback was not attempted." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Inspect the failed step and Railway logs; restore the prior immutable image if rollout began." >> "$GITHUB_STEP_SUMMARY"
