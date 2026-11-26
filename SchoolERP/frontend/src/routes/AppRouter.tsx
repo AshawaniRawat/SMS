@@ -36,6 +36,7 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { AuditLogListPage } from "@/features/audit/pages/AuditLogListPage";
 import { session } from "@/auth/session";
 import { TenantManagementPage } from "@/features/tenants/TenantManagementPage";
+import { StudentListPage,StudentCreatePage,StudentDetailsPage,StudentEditPage } from "@/features/students/StudentPages";
 function HomeRoute(){if(!session.token())return <Navigate to="/login" replace/>;return <Navigate to={session.isPlatformUser()?"/platform/dashboard":"/dashboard"} replace/>;}
 export function AppRouter() {
   return (
@@ -136,6 +137,9 @@ export function AppRouter() {
           <Route element={<PermissionRoute permission="Calendar.View" />}><Route path="/calendar" element={<CalendarListPage/>}/><Route path="/calendar/:id" element={<CalendarDetailsPage/>}/></Route>
           <Route element={<PermissionRoute permission="Calendar.Create" />}><Route path="/calendar/new" element={<CalendarCreatePage/>}/></Route>
           <Route element={<PermissionRoute permission="Calendar.Edit" />}><Route path="/calendar/:id/edit" element={<CalendarEditPage/>}/></Route>
+          <Route element={<PermissionRoute permission="Student.View" />}><Route path="/students" element={<StudentListPage/>}/><Route path="/students/:id" element={<StudentDetailsPage/>}/></Route>
+          <Route element={<PermissionRoute permission="Student.Create" />}><Route path="/students/new" element={<StudentCreatePage/>}/></Route>
+          <Route element={<PermissionRoute permission="Student.Edit" />}><Route path="/students/:id/edit" element={<StudentEditPage/>}/></Route>
           <Route
             element={<PermissionRoute permission="Platform.ViewDashboard" />}
           >

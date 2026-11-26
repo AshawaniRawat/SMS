@@ -185,3 +185,7 @@ GitHub Actions validates the backend, PostgreSQL integration suite, frontend, EF
 
 See [CI/CD](docs/devops/ci-cd.md), [staging](docs/devops/staging.md), [database migrations](docs/devops/database-migrations.md), and [secrets](docs/devops/secrets.md). No production deployment is configured.
 
+# Student domain
+
+P2-01 introduces the permanent, school-owned Student record, scoped APIs, lifecycle permissions, privacy-safe DTOs, and Student Directory UI. Academic year, class, section, and roll number intentionally remain outside Student and will be modeled through StudentEnrollment. See [student domain guidance](docs/students/student-domain.md).
+

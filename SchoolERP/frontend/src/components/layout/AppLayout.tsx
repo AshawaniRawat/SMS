@@ -14,8 +14,9 @@ const schoolItems:Item[] = [
   {to:"/departments",label:"Departments",permission:"Department.View",icon:Network},
   {to:"/houses",label:"Houses",permission:"House.View",icon:Shield},
   {to:"/calendar",label:"Calendar",permission:"Calendar.View",icon:CalendarRange},
+  {to:"/students",label:"Students",permission:"Student.View",icon:UsersRound},
 ];
-const titles:Record<string,string> = {dashboard:"Dashboard",campuses:"Campuses","academic-years":"Academic years",classes:"Classes & grades",sections:"Sections",subjects:"Subjects",departments:"Departments",houses:"Houses",calendar:"Calendar","audit-logs":"Audit logs",settings:"School profile",platform:"Platform dashboard",tenants:"Tenant management"};
+const titles:Record<string,string> = {dashboard:"Dashboard",students:"Students",campuses:"Campuses","academic-years":"Academic years",classes:"Classes & grades",sections:"Sections",subjects:"Subjects",departments:"Departments",houses:"Houses",calendar:"Calendar","audit-logs":"Audit logs",settings:"School profile",platform:"Platform dashboard",tenants:"Tenant management"};
 
 export function AppLayout(){
   const [open,setOpen]=useState(false); const navigate=useNavigate(); const location=useLocation();

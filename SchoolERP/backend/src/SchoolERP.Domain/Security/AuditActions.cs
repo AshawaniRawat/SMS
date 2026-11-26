@@ -9,4 +9,5 @@ public static class AuditActions
     public static class Identity { public const string UserCreated="User.Created", UserUpdated="User.Updated", RoleCreated="Role.Created", RoleUpdated="Role.Updated"; }
     public static class Role { public const string PermissionAssigned="Role.PermissionAssigned", PermissionRemoved="Role.PermissionRemoved"; }
     public static class Academic { public const string ClassChanged="Class.Changed", SectionChanged="Section.Changed", SubjectChanged="Subject.Changed", SubjectAssignedToClass="Subject.AssignedToClass", DepartmentChanged="Department.Changed", HouseChanged="House.Changed", CalendarEventChanged="Calendar.EventChanged"; }
+    public static class Student { public const string Created="Student.Created",ProfileUpdated="Student.ProfileUpdated",Activated="Student.Activated",Inactivated="Student.Inactivated",Withdrawn="Student.Withdrawn",Transferred="Student.Transferred",Graduated="Student.Graduated",Archived="Student.Archived"; }
 }

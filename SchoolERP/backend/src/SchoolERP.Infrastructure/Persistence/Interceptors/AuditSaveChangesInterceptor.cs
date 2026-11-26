@@ -17,7 +17,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser user, ICurrentTenan
     IAuditDataSanitizer sanitizer, IHttpContextAccessor accessor, TimeProvider clock) : SaveChangesInterceptor
 {
     private static readonly HashSet<string> SnapshotFields=new(StringComparer.OrdinalIgnoreCase)
-    { "Name","Code","ShortName","Status","IsActive","IsMainCampus","IsCurrent","IsAdmissionOpen","EmailConfirmed","Type","StartDate","EndDate","SchoolId","CampusId","TenantId","RoleId","PermissionId","ClassId","SubjectId" };
+    { "Name","Code","ShortName","Status","IsActive","IsMainCampus","IsCurrent","IsAdmissionOpen","EmailConfirmed","Type","StartDate","EndDate","SchoolId","CampusId","TenantId","RoleId","PermissionId","ClassId","SubjectId","StudentCode","AdmissionNumber","FirstName","MiddleName","LastName","PreferredName","DateOfBirth","Gender","BloodGroup","AdmissionDate" };
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData data,InterceptionResult<int> result){AddEntries(data.Context);return result;}
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData data,InterceptionResult<int> result,CancellationToken ct=default){AddEntries(data.Context);return ValueTask.FromResult(result);}
@@ -55,6 +55,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser user, ICurrentTenan
             "ApplicationUser"=>(added?AuditActions.Identity.UserCreated:e.Property("LastLoginAt").IsModified?AuditActions.Authentication.LoginSucceeded:AuditActions.Identity.UserUpdated, e.Property("LastLoginAt").IsModified?"Authentication":"Identity","ApplicationUser"),
             "ApplicationRole"=>(added?AuditActions.Identity.RoleCreated:AuditActions.Identity.RoleUpdated,"Identity","ApplicationRole"),
             nameof(SchoolClass)=>(AuditActions.Academic.ClassChanged,"Academic","SchoolClass"), nameof(ClassSection)=>(AuditActions.Academic.SectionChanged,"Academic","ClassSection"), nameof(Subject)=>(AuditActions.Academic.SubjectChanged,"Academic","Subject"), nameof(ClassSubject)=>(AuditActions.Academic.SubjectAssignedToClass,"Academic","ClassSubject"), nameof(Department)=>(AuditActions.Academic.DepartmentChanged,"Academic","Department"), nameof(House)=>(AuditActions.Academic.HouseChanged,"Academic","House"), nameof(SchoolCalendarEvent)=>(AuditActions.Academic.CalendarEventChanged,"Academic","SchoolCalendarEvent"),
+            nameof(Student)=>(added?AuditActions.Student.Created:e.Property("Status").IsModified?e.CurrentValues["Status"] switch{StudentStatus.Active=>AuditActions.Student.Activated,StudentStatus.Inactive=>AuditActions.Student.Inactivated,StudentStatus.Withdrawn=>AuditActions.Student.Withdrawn,StudentStatus.Transferred=>AuditActions.Student.Transferred,StudentStatus.Graduated=>AuditActions.Student.Graduated,StudentStatus.Archived=>AuditActions.Student.Archived,_=>AuditActions.Student.ProfileUpdated}:AuditActions.Student.ProfileUpdated,"Student","Student"),
             _=>null
         };
     }
