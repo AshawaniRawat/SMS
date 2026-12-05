@@ -17,6 +17,8 @@ public interface IApplicationDbContext : IUnitOfWork
     DbSet<House> Houses { get; }
     DbSet<SchoolCalendarEvent> SchoolCalendarEvents { get; }
     DbSet<Student> Students { get; }
+    DbSet<ParentGuardian> ParentGuardians { get; }
+    DbSet<StudentGuardian> StudentGuardians { get; }
     DbSet<Permission> Permissions { get; }
     DbSet<RolePermission> RolePermissions { get; }
     DbSet<AuditLog> AuditLogs { get; }

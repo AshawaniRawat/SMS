@@ -37,6 +37,7 @@ import { AuditLogListPage } from "@/features/audit/pages/AuditLogListPage";
 import { session } from "@/auth/session";
 import { TenantManagementPage } from "@/features/tenants/TenantManagementPage";
 import { StudentListPage,StudentCreatePage,StudentDetailsPage,StudentEditPage } from "@/features/students/StudentPages";
+import { ParentGuardianListPage,ParentGuardianCreatePage,ParentGuardianDetailsPage,ParentGuardianEditPage } from "@/features/guardians/guardians";
 function HomeRoute(){if(!session.token())return <Navigate to="/login" replace/>;return <Navigate to={session.isPlatformUser()?"/platform/dashboard":"/dashboard"} replace/>;}
 export function AppRouter() {
   return (
@@ -140,6 +141,9 @@ export function AppRouter() {
           <Route element={<PermissionRoute permission="Student.View" />}><Route path="/students" element={<StudentListPage/>}/><Route path="/students/:id" element={<StudentDetailsPage/>}/></Route>
           <Route element={<PermissionRoute permission="Student.Create" />}><Route path="/students/new" element={<StudentCreatePage/>}/></Route>
           <Route element={<PermissionRoute permission="Student.Edit" />}><Route path="/students/:id/edit" element={<StudentEditPage/>}/></Route>
+          <Route element={<PermissionRoute permission="ParentGuardian.View" />}><Route path="/parent-guardians" element={<ParentGuardianListPage/>}/><Route path="/parent-guardians/:id" element={<ParentGuardianDetailsPage/>}/></Route>
+          <Route element={<PermissionRoute permission="ParentGuardian.Create" />}><Route path="/parent-guardians/new" element={<ParentGuardianCreatePage/>}/></Route>
+          <Route element={<PermissionRoute permission="ParentGuardian.Edit" />}><Route path="/parent-guardians/:id/edit" element={<ParentGuardianEditPage/>}/></Route>
           <Route
             element={<PermissionRoute permission="Platform.ViewDashboard" />}
           >

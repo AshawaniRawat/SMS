@@ -24,6 +24,8 @@ public static partial class PermissionCatalog
     public static class Role { public const string View = "Role.View", Create = "Role.Create", Edit = "Role.Edit", Activate = "Role.Activate", Deactivate = "Role.Deactivate", Archive = "Role.Archive", AssignUser = "Role.AssignUser", ManagePermissions = "Role.ManagePermissions"; }
     public static class Permission { public const string View = "Permission.View"; }
     public static class Student { public const string View="Student.View",Create="Student.Create",Edit="Student.Edit",Archive="Student.Archive",Promote="Student.Promote",Export="Student.Export",Activate="Student.Activate",Inactivate="Student.Inactivate",Withdraw="Student.Withdraw",Transfer="Student.Transfer",Graduate="Student.Graduate",ViewSensitive="Student.ViewSensitive"; }
+    public static class ParentGuardian { public const string View="ParentGuardian.View",Create="ParentGuardian.Create",Edit="ParentGuardian.Edit",Activate="ParentGuardian.Activate",Inactivate="ParentGuardian.Inactivate",Archive="ParentGuardian.Archive"; }
+    public static class StudentGuardian { public const string View="StudentGuardian.View",Link="StudentGuardian.Link",Edit="StudentGuardian.Edit",SetPrimary="StudentGuardian.SetPrimary",Unlink="StudentGuardian.Unlink"; }
     public static class Admission { public const string View = "Admission.View", Create = "Admission.Create", Edit = "Admission.Edit", Approve = "Admission.Approve", Reject = "Admission.Reject", ConvertToStudent = "Admission.ConvertToStudent"; }
     public static class Attendance { public const string View = "Attendance.View", Mark = "Attendance.Mark", Edit = "Attendance.Edit", Export = "Attendance.Export", Approve = "Attendance.Approve"; }
     public static class Fee { public const string View = "Fee.View", Configure = "Fee.Configure", Collect = "Fee.Collect", EditCollection = "Fee.EditCollection", Refund = "Fee.Refund", Waive = "Fee.Waive", Export = "Fee.Export"; }
@@ -105,6 +107,7 @@ public static partial class PermissionCatalog
         Add(rows,PermissionScope.Platform,Audit.PlatformView);
         // P2-01 additions are appended so existing deterministic permission IDs never change.
         Add(rows,PermissionScope.School,Student.Activate,Student.Inactivate,Student.Withdraw,Student.Transfer,Student.Graduate,Student.ViewSensitive);
+        Add(rows,PermissionScope.School,ParentGuardian.View,ParentGuardian.Create,ParentGuardian.Edit,ParentGuardian.Activate,ParentGuardian.Inactivate,ParentGuardian.Archive,StudentGuardian.View,StudentGuardian.Link,StudentGuardian.Edit,StudentGuardian.SetPrimary,StudentGuardian.Unlink);
         return rows.AsReadOnly();
     }
 

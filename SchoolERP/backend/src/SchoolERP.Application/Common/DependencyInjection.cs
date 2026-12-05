@@ -13,6 +13,7 @@ using SchoolERP.Application.Features.Departments;
 using SchoolERP.Application.Features.Houses;
 using SchoolERP.Application.Features.SchoolCalendar;
 using SchoolERP.Application.Features.Students;
+using SchoolERP.Application.Features.Guardians;
 namespace SchoolERP.Application.Common;
 public static class DependencyInjection
 {
@@ -30,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<IHouseService,HouseService>();
         services.AddScoped<ISchoolCalendarService,SchoolCalendarService>();
         services.AddScoped<IStudentService,StudentService>();
+        services.AddScoped<IGuardianService,GuardianService>();
         services.AddSingleton<IStudentCodeGenerator,StudentCodeGenerator>();
         services.AddScoped<ICampusService, CampusService>();
         services.AddScoped<IAcademicYearService, AcademicYearService>();
