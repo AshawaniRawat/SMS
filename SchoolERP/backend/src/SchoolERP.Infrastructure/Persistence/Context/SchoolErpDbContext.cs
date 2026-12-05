@@ -27,6 +27,8 @@ public sealed class SchoolErpDbContext(
     public DbSet<Student> Students => Set<Student>();
     public DbSet<ParentGuardian> ParentGuardians => Set<ParentGuardian>();
     public DbSet<StudentGuardian> StudentGuardians => Set<StudentGuardian>();
+    public DbSet<AdmissionEnquiry> AdmissionEnquiries => Set<AdmissionEnquiry>();
+    public DbSet<AdmissionEnquiryFollowUp> AdmissionEnquiryFollowUps => Set<AdmissionEnquiryFollowUp>();
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();

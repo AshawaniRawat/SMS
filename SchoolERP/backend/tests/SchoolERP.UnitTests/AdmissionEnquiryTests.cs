@@ -1,0 +1,8 @@
+using SchoolERP.Domain.Entities;using SchoolERP.Domain.Enums;using SchoolERP.Domain.Exceptions;using Xunit;
+namespace SchoolERP.UnitTests;
+public sealed class AdmissionEnquiryTests{private static readonly DateTime Now=new(2026,12,5,8,0,0,DateTimeKind.Utc);private static AdmissionEnquiry New()=>AdmissionEnquiry.Create(Guid.NewGuid(),Guid.NewGuid(),null,"ENQ-X",Guid.NewGuid(),null,"Aarav",null,"Kumar",new(2015,8,12),Gender.Male,"Rajesh Kumar","+91 9000000000",null,null,AdmissionEnquirySource.Website,null,null,new(2026,12,5),null,null,Now);
+[Fact]public void Create_is_pre_admission_new_record(){var x=New();Assert.Equal(AdmissionEnquiryStatus.New,x.Status);Assert.Equal("Aarav Kumar",x.StudentFullName);Assert.DoesNotContain("StudentId",typeof(AdmissionEnquiry).GetProperties().Select(p=>p.Name));}
+[Fact]public void Lifecycle_sets_timestamps(){var x=New();x.MarkContacted(Now);x.ScheduleFollowUp(new(2026,12,6),Now);x.Qualify(Now);x.MarkApplicationStarted(Now);x.Close(AdmissionEnquiryClosureReason.ApplicationCreated,Now);Assert.Equal(AdmissionEnquiryStatus.Closed,x.Status);Assert.NotNull(x.ClosedAt);}
+[Fact]public void Past_follow_up_is_rejected(){var x=New();Assert.Throws<DomainException>(()=>x.ScheduleFollowUp(new(2026,12,4),Now));}
+[Fact]public void Closed_is_terminal(){var x=New();x.MarkLost();x.Close(AdmissionEnquiryClosureReason.NoResponse,Now);Assert.Throws<DomainException>(()=>x.Assign(Guid.NewGuid()));}
+[Fact]public void Follow_up_requires_actor_and_summary(){Assert.Throws<DomainException>(()=>AdmissionEnquiryFollowUp.Create(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),AdmissionFollowUpType.Note,Now,null,"",Guid.Empty));}}
