@@ -1,0 +1,22 @@
+using SchoolERP.Application.Common.Pagination;
+using SchoolERP.Domain.Enums;
+
+namespace SchoolERP.Application.Features.AdmissionApplications;
+
+public sealed record AdmissionApplicationRequest(Guid? CampusId,Guid AcademicYearId,Guid AppliedClassId,string StudentFirstName,string? StudentMiddleName,string StudentLastName,string? PreferredName,DateOnly DateOfBirth,Gender Gender,BloodGroup? BloodGroup,string ParentName,string PrimaryPhone,string? AlternatePhone,string? Email,string? Nationality,string? MotherTongue,string? Religion,string? Category,string? AadhaarLast4,DateOnly? ApplicationDate,string? Source,string? Notes);
+public sealed record CreateApplicationFromEnquiryRequest(Guid? AppliedClassId,DateOnly? DateOfBirth,Gender? Gender,string? PreferredName,BloodGroup? BloodGroup,string? Nationality,string? MotherTongue,string? Religion,string? Category,string? AadhaarLast4,string? Notes);
+public sealed record ReasonRequest(string Reason);
+public sealed record AssignReviewerRequest(Guid? ReviewerUserId);
+public sealed record ApprovalRequest(string? Remarks);
+public sealed record DecisionRequest(string Reason,string? Remarks);
+public sealed record AdmissionApplicationListItemDto(Guid Id,string ApplicationNumber,string StudentFullName,string ParentName,string PrimaryPhone,Guid AcademicYearId,string AcademicYearName,Guid AppliedClassId,string AppliedClassName,Guid? CampusId,string? CampusName,AdmissionApplicationStatus Status,string Origin,DateOnly ApplicationDate,DateTime CreatedAt);
+public sealed record AdmissionApplicationDetailsDto(Guid Id,string ApplicationNumber,string Origin,Guid? AdmissionEnquiryId,string? SourceEnquiryNumber,string StudentFirstName,string? StudentMiddleName,string StudentLastName,string? PreferredName,string StudentFullName,DateOnly DateOfBirth,Gender Gender,BloodGroup? BloodGroup,string ParentName,string PrimaryPhone,string? AlternatePhone,string? Email,string? Nationality,string? MotherTongue,string? Religion,string? Category,string? AadhaarLast4,Guid AcademicYearId,string AcademicYearName,Guid AppliedClassId,string AppliedClassName,Guid? CampusId,string? CampusName,DateOnly ApplicationDate,AdmissionApplicationStatus Status,string? Source,string? Notes,DateTime? SubmittedAt,DateTime? WithdrawnAt,DateTime? CancelledAt,string? WithdrawalReason,string? CancellationReason,DateTime CreatedAt,DateTime? UpdatedAt,Guid? ReviewerUserId=null,DateTime? ReviewStartedAt=null,Guid? DecisionByUserId=null,DateTime? DecisionAt=null,string? DecisionReason=null,string? DecisionRemarks=null);
+
+public interface IAdmissionApplicationNumberGenerator{Task<string>GenerateAsync(Guid schoolId,CancellationToken ct=default);}
+public sealed class AdmissionApplicationNumberGenerator:IAdmissionApplicationNumberGenerator{public Task<string>GenerateAsync(Guid schoolId,CancellationToken ct=default)=>Task.FromResult("APP-"+Guid.NewGuid().ToString("N")[..16].ToUpperInvariant());}
+public interface IAdmissionApplicationService
+{
+ Task<PagedResult<AdmissionApplicationListItemDto>>ListAsync(int page,int size,string? search,AdmissionApplicationStatus? status,Guid? year,Guid? cls,Guid? campus,string? origin,CancellationToken ct);
+ Task<AdmissionApplicationDetailsDto?>GetAsync(Guid id,CancellationToken ct);Task<AdmissionApplicationDetailsDto>CreateAsync(AdmissionApplicationRequest request,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>ConvertAsync(Guid enquiryId,CreateApplicationFromEnquiryRequest request,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>UpdateAsync(Guid id,AdmissionApplicationRequest request,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>SubmitAsync(Guid id,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>ReviewAsync(Guid id,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>WithdrawAsync(Guid id,string reason,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>CancelAsync(Guid id,string reason,CancellationToken ct);
+ Task<AdmissionApplicationDetailsDto?>AssignReviewerAsync(Guid id,Guid? reviewerUserId,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>StartReviewAsync(Guid id,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>ApproveAsync(Guid id,string? remarks,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>RejectAsync(Guid id,string reason,string? remarks,CancellationToken ct);Task<AdmissionApplicationDetailsDto?>WaitlistAsync(Guid id,string reason,string? remarks,CancellationToken ct);
+}

@@ -21,6 +21,7 @@ public interface IApplicationDbContext : IUnitOfWork
     DbSet<StudentGuardian> StudentGuardians { get; }
     DbSet<AdmissionEnquiry> AdmissionEnquiries { get; }
     DbSet<AdmissionEnquiryFollowUp> AdmissionEnquiryFollowUps { get; }
+    DbSet<AdmissionApplication> AdmissionApplications { get; }
     DbSet<Permission> Permissions { get; }
     DbSet<RolePermission> RolePermissions { get; }
     DbSet<AuditLog> AuditLogs { get; }

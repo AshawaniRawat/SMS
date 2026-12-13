@@ -38,6 +38,9 @@ import { session } from "@/auth/session";
 import { TenantManagementPage } from "@/features/tenants/TenantManagementPage";
 import { StudentListPage,StudentCreatePage,StudentDetailsPage,StudentEditPage } from "@/features/students/StudentPages";
 import { ParentGuardianListPage,ParentGuardianCreatePage,ParentGuardianDetailsPage,ParentGuardianEditPage } from "@/features/guardians/guardians";
+import { AdmissionEnquiryListPage,AdmissionEnquiryCreatePage,AdmissionEnquiryDetailsPage,AdmissionEnquiryEditPage } from "@/features/admission-enquiries/AdmissionEnquiryPages";
+import { AdmissionApplicationListPage,AdmissionApplicationCreatePage,AdmissionApplicationDetailsPage,AdmissionApplicationEditPage } from "@/features/admission-applications/AdmissionApplicationPages";
+import { AdmissionReviewQueuePage } from "@/features/admission-applications/AdmissionReviewQueuePage";
 function HomeRoute(){if(!session.token())return <Navigate to="/login" replace/>;return <Navigate to={session.isPlatformUser()?"/platform/dashboard":"/dashboard"} replace/>;}
 export function AppRouter() {
   return (
@@ -144,6 +147,12 @@ export function AppRouter() {
           <Route element={<PermissionRoute permission="ParentGuardian.View" />}><Route path="/parent-guardians" element={<ParentGuardianListPage/>}/><Route path="/parent-guardians/:id" element={<ParentGuardianDetailsPage/>}/></Route>
           <Route element={<PermissionRoute permission="ParentGuardian.Create" />}><Route path="/parent-guardians/new" element={<ParentGuardianCreatePage/>}/></Route>
           <Route element={<PermissionRoute permission="ParentGuardian.Edit" />}><Route path="/parent-guardians/:id/edit" element={<ParentGuardianEditPage/>}/></Route>
+          <Route element={<PermissionRoute permission="AdmissionEnquiry.View" />}><Route path="/admissions/enquiries" element={<AdmissionEnquiryListPage/>}/><Route path="/admissions/enquiries/:id" element={<AdmissionEnquiryDetailsPage/>}/></Route>
+          <Route element={<PermissionRoute permission="AdmissionEnquiry.Create" />}><Route path="/admissions/enquiries/new" element={<AdmissionEnquiryCreatePage/>}/></Route>
+          <Route element={<PermissionRoute permission="AdmissionEnquiry.Edit" />}><Route path="/admissions/enquiries/:id/edit" element={<AdmissionEnquiryEditPage/>}/></Route>
+          <Route element={<PermissionRoute permission="AdmissionApplication.View" />}><Route path="/admissions/applications" element={<AdmissionApplicationListPage/>}/><Route path="/admissions/applications/:id" element={<AdmissionApplicationDetailsPage/>}/><Route path="/admissions/review" element={<AdmissionReviewQueuePage/>}/></Route>
+          <Route element={<PermissionRoute permission="AdmissionApplication.Create" />}><Route path="/admissions/applications/new" element={<AdmissionApplicationCreatePage/>}/></Route>
+          <Route element={<PermissionRoute permission="AdmissionApplication.Edit" />}><Route path="/admissions/applications/:id/edit" element={<AdmissionApplicationEditPage/>}/></Route>
           <Route
             element={<PermissionRoute permission="Platform.ViewDashboard" />}
           >

@@ -23,6 +23,7 @@ using SchoolERP.Infrastructure.PlatformDashboard;
 using SchoolERP.Application.Features.SchoolDashboard;
 using SchoolERP.Infrastructure.SchoolDashboard;
 using SchoolERP.Application.Features.Audit;
+using SchoolERP.Application.Features.AdmissionApplications;
 using SchoolERP.Infrastructure.Audit;
 namespace SchoolERP.Infrastructure;
 public static class DependencyInjection
@@ -110,6 +111,7 @@ public static class DependencyInjection
         services.AddSingleton<IRolePermissionCompatibilityService, RolePermissionCompatibilityService>();
         services.AddScoped<IRolePermissionService, RolePermissionService>();
         services.AddScoped<IUserPermissionService, UserPermissionService>();
+        services.AddScoped<IAdmissionReviewerDirectory, AdmissionReviewerDirectory>();
         services.AddScoped<IPlatformDashboardService, PlatformDashboardService>();
         services.AddScoped<ISchoolDashboardService, SchoolDashboardService>();
         services.Configure<PlatformDashboardOptions>(configuration.GetSection(PlatformDashboardOptions.SectionName));

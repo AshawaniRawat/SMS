@@ -12,7 +12,7 @@ using SchoolERP.Infrastructure.Persistence.Context;
 namespace SchoolERP.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(SchoolErpDbContext))]
-    [Migration("20261205111127_AddAdmissionEnquiryManagement")]
+    [Migration("20261205112819_AddAdmissionEnquiryManagement")]
     partial class AddAdmissionEnquiryManagement
     {
         /// <inheritdoc />
@@ -265,6 +265,247 @@ namespace SchoolERP.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_academic_years_status", "status BETWEEN 1 AND 4");
                         });
+                });
+
+            modelBuilder.Entity("SchoolERP.Domain.Entities.AdmissionEnquiry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AcademicYearId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("academic_year_id");
+
+                    b.Property<string>("AlternatePhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("alternate_phone");
+
+                    b.Property<DateTime?>("ApplicationStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("application_started_at");
+
+                    b.Property<Guid?>("AssignedToUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assigned_to_user_id");
+
+                    b.Property<Guid?>("CampusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campus_id");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<int?>("ClosureReason")
+                        .HasColumnType("integer")
+                        .HasColumnName("closure_reason");
+
+                    b.Property<DateTime?>("ContactedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("contacted_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<DateOnly>("EnquiryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("enquiry_date");
+
+                    b.Property<string>("EnquiryNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("enquiry_number");
+
+                    b.Property<Guid?>("InterestedClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("interested_class_id");
+
+                    b.Property<DateOnly?>("NextFollowUpDate")
+                        .HasColumnType("date")
+                        .HasColumnName("next_follow_up_date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("ParentName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("parent_name");
+
+                    b.Property<string>("PrimaryPhone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("primary_phone");
+
+                    b.Property<DateTime?>("QualifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("qualified_at");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("school_id");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer")
+                        .HasColumnName("source");
+
+                    b.Property<string>("SourceDetails")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("source_details");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly?>("StudentDateOfBirth")
+                        .HasColumnType("date")
+                        .HasColumnName("student_date_of_birth");
+
+                    b.Property<string>("StudentFirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("student_first_name");
+
+                    b.Property<int?>("StudentGender")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_gender");
+
+                    b.Property<string>("StudentLastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("student_last_name");
+
+                    b.Property<string>("StudentMiddleName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("student_middle_name");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcademicYearId");
+
+                    b.HasIndex("CampusId");
+
+                    b.HasIndex("InterestedClassId");
+
+                    b.HasIndex("SchoolId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("SchoolId", "EnquiryNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_admission_enquiries_school_number");
+
+                    b.HasIndex("SchoolId", "NextFollowUpDate");
+
+                    b.HasIndex("SchoolId", "Status");
+
+                    b.HasIndex("SchoolId", "AssignedToUserId", "Status");
+
+                    b.HasIndex("TenantId", "SchoolId", "CampusId");
+
+                    b.HasIndex("TenantId", "SchoolId", "AcademicYearId", "InterestedClassId");
+
+                    b.ToTable("admission_enquiries", (string)null);
+                });
+
+            modelBuilder.Entity("SchoolERP.Domain.Entities.AdmissionEnquiryFollowUp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<Guid>("AdmissionEnquiryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("admission_enquiry_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("NextFollowUpDate")
+                        .HasColumnType("date")
+                        .HasColumnName("next_follow_up_date");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at_utc");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("school_id");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("summary");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdmissionEnquiryId");
+
+                    b.HasIndex("SchoolId", "OccurredAtUtc");
+
+                    b.HasIndex("TenantId", "SchoolId", "AdmissionEnquiryId");
+
+                    b.ToTable("admission_enquiry_follow_ups", (string)null);
                 });
 
             modelBuilder.Entity("SchoolERP.Domain.Entities.AuditLog", b =>
@@ -3186,6 +3427,63 @@ namespace SchoolERP.Infrastructure.Persistence.Migrations
                     b.Navigation("School");
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("SchoolERP.Domain.Entities.AdmissionEnquiry", b =>
+                {
+                    b.HasOne("SchoolERP.Domain.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolERP.Domain.Entities.School", "School")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SchoolId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolERP.Domain.Entities.AcademicYear", "AcademicYear")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SchoolId", "AcademicYearId")
+                        .HasPrincipalKey("TenantId", "SchoolId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolERP.Domain.Entities.Campus", "Campus")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SchoolId", "CampusId")
+                        .HasPrincipalKey("TenantId", "SchoolId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SchoolERP.Domain.Entities.SchoolClass", "InterestedClass")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SchoolId", "AcademicYearId", "InterestedClassId")
+                        .HasPrincipalKey("TenantId", "SchoolId", "AcademicYearId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AcademicYear");
+
+                    b.Navigation("Campus");
+
+                    b.Navigation("InterestedClass");
+
+                    b.Navigation("School");
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("SchoolERP.Domain.Entities.AdmissionEnquiryFollowUp", b =>
+                {
+                    b.HasOne("SchoolERP.Domain.Entities.AdmissionEnquiry", "AdmissionEnquiry")
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SchoolId", "AdmissionEnquiryId")
+                        .HasPrincipalKey("TenantId", "SchoolId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AdmissionEnquiry");
                 });
 
             modelBuilder.Entity("SchoolERP.Domain.Entities.Campus", b =>
